@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  broker:
+    build:
+      context: .
+      dockerfile: Dockerfile.broker
+    ports:
+      - "9000:9000"
+    environment:
+      - BROKER_ADDR=:9000
+    volumes:
+      - broker-data:/app/data
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    environment:
+      - BROKER_ADDR=broker:9000
+    depends_on:
+      - broker
+    restart: unless-stopped
+    deploy:
+      replicas: 3
+
+volumes:
+  broker-data:
